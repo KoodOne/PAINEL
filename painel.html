@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Painel</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #111213;
+    --surface: #1c1d1f;
+    --border: #2e2f32;
+    --orange: #ff6a1a;
+    --orange-dim: rgba(255,106,26,0.15);
+    --text: #f2f2f2;
+    --muted: #7a7d82;
+    --green: #3ecf8e;
+    --green-dim: rgba(62,207,142,0.15);
+    --blue: #4a9eff;
+    --blue-dim: rgba(74,158,255,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    padding: 18px 20px 10px;
+    gap: 10px;
+  }
+
+  .topbar-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    text-transform: uppercase;
+  }
+  .topbar-title span { color: var(--orange); }
+
+  /* MODE SWITCH */
+  .mode-switch {
+    display: flex;
+    margin: 0 20px 16px;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 10px 6px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border-radius: 7px;
+    transition: all 0.2s;
+  }
+
+  .mode-btn.active-viagem { background: var(--orange); color: #fff; }
+  .mode-btn.active-abast { background: var(--green); color: #000; }
+
+  /* CAPTURE */
+  .capture-zone {
+    margin: 0 20px 14px;
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .capture-zone.has-image { border-style: solid; border-color: var(--orange); }
+
+  .capture-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 20px;
+    gap: 8px;
+    color: var(--muted);
+  }
+
+  .capture-icon { font-size: 40px; opacity: 0.5; }
+
+  .capture-placeholder strong {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .capture-placeholder p { font-size: 13px; text-align: center; }
+
+  #preview-img { width: 100%; display: none; border-radius: 14px; }
+  #file-input { display: none; }
+
+  .reading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(17,18,19,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    border-radius: 14px;
+  }
+  .reading-overlay.active { display: flex; }
+
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--orange);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .reading-overlay p {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--orange);
+  }
+
+  /* CARDS */
+  .card {
+    margin: 0 20px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: none;
+  }
+  .card.active { display: block; }
+
+  .km-info {
+    background: var(--orange-dim);
+    border: 1px solid rgba(255,106,26,0.25);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--orange);
+    margin-bottom: 14px;
+  }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  input, select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus { border-color: var(--orange); }
+  input::placeholder { color: var(--muted); }
+
+  .input-big {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  /* PAGADOR */
+  .pagador-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .pagador-btn {
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .pagador-btn.selected-empresa { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+  .pagador-btn.selected-proprio { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
+
+  /* BTN SAVE */
+  .btn-save {
+    margin: 0 20px 20px;
+    width: calc(100% - 40px);
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-save:active { transform: scale(0.98); opacity: 0.9; }
+  .btn-viagem { background: var(--orange); color: #fff; }
+  .btn-abast { background: var(--green); color: #000; }
+
+  /* HISTÓRICO */
+  .section-title {
+    padding: 4px 20px 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .btn-export {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 11px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-export:hover { border-color: var(--orange); color: var(--orange); }
+
+  .records-list { padding: 0 20px 40px; display: flex; flex-direction: column; gap: 8px; }
+
+  .record {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .record::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+
+  .record.viagem::before { background: var(--orange); }
+  .record.abast-empresa::before { background: var(--green); }
+  .record.abast-proprio::before { background: var(--blue); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .record-left { flex: 1; min-width: 0; }
+
+  .record-tipo {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .record-main {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .record-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .record-km-rode { font-size: 11px; color: var(--green); font-weight: 600; margin-top: 2px; }
+
+  .record-right { text-align: right; flex-shrink: 0; }
+
+  .record-km {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .record.viagem .record-km { color: var(--orange); }
+  .record.abast-empresa .record-km { color: var(--green); }
+  .record.abast-proprio .record-km { color: var(--blue); }
+
+  .record-sub { font-size: 11px; color: var(--muted); }
+
+  .btn-del {
+    background: none;
+    border: none;
+    color: var(--border);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.15s;
+    flex-shrink: 0;
+  }
+  .btn-del:hover { color: #e05252; }
+
+  .empty-state { text-align: center; color: var(--muted); font-size: 14px; padding: 24px 0; }
+
+  .error-msg {
+    margin: 0 20px 12px;
+    background: rgba(224,82,82,0.1);
+    border: 1px solid rgba(224,82,82,0.3);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #e05252;
+    display: none;
+  }
+  .error-msg.active { display: block; }
+
+  /* LEGENDA */
+  .legenda {
+    display: flex;
+    gap: 12px;
+    padding: 0 20px 12px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .leg { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">📸 <span>Painel</span></div>
+</div>
+
+<!-- MODE SWITCH -->
+<div class="mode-switch">
+  <button class="mode-btn active-viagem" id="btn-mode-viagem" onclick="setMode('viagem')">🛣️ Saída do dia</button>
+  <button class="mode-btn" id="btn-mode-abast" onclick="setMode('abastecimento')">⛽ Abastecimento</button>
+</div>
+
+<!-- FOTO (só na viagem) -->
+<div class="capture-zone" id="capture-zone" onclick="document.getElementById('file-input').click()">
+  <div class="capture-placeholder" id="placeholder">
+    <div class="capture-icon">📷</div>
+    <strong>Foto do painel — bom dia!</strong>
+    <p>Toque para registrar a saída</p>
+  </div>
+  <img id="preview-img" alt="Painel">
+  <div class="reading-overlay" id="reading-overlay">
+    <div class="spinner"></div>
+    <p>Lendo painel...</p>
+  </div>
+</div>
+<input type="file" id="file-input" accept="image/*" capture="environment">
+
+<div class="error-msg" id="error-msg"></div>
+
+<!-- CARD VIAGEM -->
+<div class="card" id="card-viagem">
+  <div class="km-info" id="km-info" style="display:none"></div>
+  <div class="row">
+    <div class="field">
+      <label>KM</label>
+      <input class="input-big" type="text" id="r-km" placeholder="—">
+    </div>
+    <div class="field">
+      <label>Horário</label>
+      <input class="input-big" type="text" id="r-hora" placeholder="—">
+    </div>
+  </div>
+  <div class="field">
+    <label>Destino de hoje</label>
+    <input type="text" id="r-destino" placeholder="Ex: Cliente ABC, Escritório...">
+  </div>
+</div>
+<button class="btn-save btn-viagem" id="btn-save-viagem" style="display:none" onclick="salvarViagem()">✓ Salvar saída</button>
+
+<!-- CARD ABASTECIMENTO -->
+<div class="card active" id="card-abast" style="display:none">
+  <div class="field">
+    <label>Quando?</label>
+    <select id="a-quando">
+      <option value="sexta">Sexta à noite (empresa paga)</option>
+      <option value="segunda">Segunda de manhã (eu pago)</option>
+    </select>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>KM atual</label>
+      <input class="input-big" type="number" id="a-km" placeholder="00000">
+    </div>
+    <div class="field">
+      <label>Placa</label>
+      <input type="text" id="a-placa" placeholder="ABC-1234" style="text-transform:uppercase">
+    </div>
+  </div>
+  <div class="field">
+    <label>Quem paga?</label>
+    <div class="pagador-group">
+      <button class="pagador-btn selected-empresa" id="pag-empresa" onclick="setPagador('empresa')">🏢 Empresa</button>
+      <button class="pagador-btn" id="pag-proprio" onclick="setPagador('proprio')">👤 Eu pago</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Litros</label>
+      <input type="number" id="a-litros" placeholder="0.00" step="0.01">
+    </div>
+    <div class="field">
+      <label>Valor R$</label>
+      <input type="number" id="a-valor" placeholder="0.00" step="0.01">
+    </div>
+  </div>
+</div>
+<button class="btn-save btn-abast" id="btn-save-abast" style="display:none" onclick="salvarAbast()">✓ Salvar abastecimento</button>
+
+<!-- HISTÓRICO -->
+<div class="section-title">
+  Histórico
+  <button class="btn-export" onclick="exportarCSV()">⬇ CSV</button>
+</div>
+
+<div class="legenda">
+  <div class="leg"><div class="dot" style="background:var(--orange)"></div> Saída</div>
+  <div class="leg"><div class="dot" style="background:var(--green)"></div> Abast. empresa</div>
+  <div class="leg"><div class="dot" style="background:var(--blue)"></div> Abast. próprio</div>
+</div>
+
+<div class="records-list" id="records-list">
+  <div class="empty-state">Nenhum registro ainda.</div>
+</div>
+
+<script>
+let currentMode = 'viagem';
+let pagador = 'empresa';
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('btn-mode-viagem').className = 'mode-btn' + (mode === 'viagem' ? ' active-viagem' : '');
+  document.getElementById('btn-mode-abast').className = 'mode-btn' + (mode === 'abastecimento' ? ' active-abast' : '');
+
+  document.getElementById('capture-zone').style.display = mode === 'viagem' ? 'block' : 'none';
+  document.getElementById('card-abast').style.display = mode === 'abastecimento' ? 'block' : 'none';
+  document.getElementById('btn-save-abast').style.display = mode === 'abastecimento' ? 'block' : 'none';
+
+  if (mode === 'viagem') {
+    // card viagem só aparece após foto
+  } else {
+    document.getElementById('card-viagem').classList.remove('active');
+    document.getElementById('btn-save-viagem').style.display = 'none';
+    document.getElementById('error-msg').classList.remove('active');
+  }
+}
+
+function setPagador(p) {
+  pagador = p;
+  document.getElementById('pag-empresa').className = 'pagador-btn' + (p === 'empresa' ? ' selected-empresa' : '');
+  document.getElementById('pag-proprio').className = 'pagador-btn' + (p === 'proprio' ? ' selected-proprio' : '');
+}
+
+function getRecords() { return JSON.parse(localStorage.getItem('painel_v4') || '[]'); }
+function saveRecords(r) { localStorage.setItem('painel_v4', JSON.stringify(r)); }
+
+// FOTO
+document.getElementById('file-input').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const base64 = ev.target.result;
+    const img = document.getElementById('preview-img');
+    img.src = base64;
+    img.style.display = 'block';
+    document.getElementById('placeholder').style.display = 'none';
+    document.getElementById('capture-zone').classList.add('has-image');
+    document.getElementById('card-viagem').classList.remove('active');
+    document.getElementById('btn-save-viagem').style.display = 'none';
+    document.getElementById('error-msg').classList.remove('active');
+    document.getElementById('reading-overlay').classList.add('active');
+
+    try {
+      const imageData = base64.split(',')[1];
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 200,
+          messages: [{
+            role: "user",
+            content: [
+              { type: "image", source: { type: "base64", media_type: file.type || 'image/jpeg', data: imageData } },
+              { type: "text", text: `Foto do painel de um carro. Extraia:
+1. Quilometragem do odômetro (só números, sem pontos ou vírgulas)
+2. Horário exibido (formato HH:MM)
+Responda SOMENTE JSON sem markdown: {"km": "28065", "hora": "07:39"}
+Se não identificar, use null.` }
+            ]
+          }]
+        })
+      });
+
+      const data = await response.json();
+      const text = data.content?.[0]?.text || '';
+      const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
+
+      document.getElementById('r-km').value = parsed.km || '';
+      document.getElementById('r-hora').value = parsed.hora || '';
+      document.getElementById('r-destino').value = '';
+
+      // KM rodado ontem
+      const records = getRecords();
+      const infoEl = document.getElementById('km-info');
+      const viagensAnteriores = records.filter(r => r.tipo === 'viagem');
+      if (viagensAnteriores.length > 0 && parsed.km) {
+        const ultimo = viagensAnteriores[0];
+        const diff = parseInt(parsed.km) - parseInt(ultimo.km);
+        if (diff > 0) {
+          infoEl.innerHTML = `📍 <strong>${diff} km rodados ontem</strong> — saiu com ${ultimo.km} km`;
+          infoEl.style.display = 'block';
+        } else { infoEl.style.display = 'none'; }
+      } else { infoEl.style.display = 'none'; }
+
+      document.getElementById('card-viagem').classList.add('active');
+      document.getElementById('btn-save-viagem').style.display = 'block';
+      document.getElementById('r-destino').focus();
+
+    } catch {
+      document.getElementById('error-msg').textContent = '⚠ Não consegui ler o painel. Tente uma foto mais nítida.';
+      document.getElementById('error-msg').classList.add('active');
+    } finally {
+      document.getElementById('reading-overlay').classList.remove('active');
+      e.target.value = '';
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+function salvarViagem() {
+  const km = document.getElementById('r-km').value.trim();
+  const hora = document.getElementById('r-hora').value.trim();
+  const destino = document.getElementById('r-destino').value.trim();
+  if (!destino) { highlight('r-destino'); return; }
+
+  const now = new Date();
+  const records = getRecords();
+  const viagensAnt = records.filter(r => r.tipo === 'viagem');
+  let kmRodado = null;
+  if (viagensAnt.length > 0 && km) {
+    const diff = parseInt(km) - parseInt(viagensAnt[0].km);
+    if (diff > 0) kmRodado = diff;
+  }
+
+  records.unshift({ id: Date.now(), tipo: 'viagem', data: now.toLocaleDateString('pt-BR'), km, hora, destino, kmRodado });
+  saveRecords(records);
+  resetViagem();
+  renderRecords();
+}
+
+function salvarAbast() {
+  const km = document.getElementById('a-km').value.trim();
+  const placa = document.getElementById('a-placa').value.trim().toUpperCase();
+  const litros = document.getElementById('a-litros').value.trim();
+  const valor = document.getElementById('a-valor').value.trim();
+  const quando = document.getElementById('a-quando').value;
+  if (!km || !placa) { if (!km) highlight('a-km'); else highlight('a-placa'); return; }
+
+  const now = new Date();
+  getRecords();
+  const records = getRecords();
+  records.unshift({ id: Date.now(), tipo: 'abastecimento', pagador, data: now.toLocaleDateString('pt-BR'), km, placa, litros, valor, quando });
+  saveRecords(records);
+
+  document.getElementById('a-km').value = '';
+  document.getElementById('a-placa').value = '';
+  document.getElementById('a-litros').value = '';
+  document.getElementById('a-valor').value = '';
+  renderRecords();
+}
+
+function highlight(id) {
+  const el = document.getElementById(id);
+  el.focus();
+  el.style.borderColor = '#e05252';
+  setTimeout(() => el.style.borderColor = '', 1500);
+}
+
+function resetViagem() {
+  document.getElementById('preview-img').style.display = 'none';
+  document.getElementById('preview-img').src = '';
+  document.getElementById('placeholder').style.display = 'flex';
+  document.getElementById('capture-zone').classList.remove('has-image');
+  document.getElementById('card-viagem').classList.remove('active');
+  document.getElementById('btn-save-viagem').style.display = 'none';
+  document.getElementById('km-info').style.display = 'none';
+}
+
+function deletar(id) {
+  if (!confirm('Apagar este registro?')) return;
+  saveRecords(getRecords().filter(r => r.id !== id));
+  renderRecords();
+}
+
+function renderRecords() {
+  const records = getRecords();
+  const el = document.getElementById('records-list');
+  if (!records.length) { el.innerHTML = '<div class="empty-state">Nenhum registro ainda.</div>'; return; }
+
+  el.innerHTML = records.map(r => {
+    if (r.tipo === 'viagem') {
+      return `<div class="record viagem">
+        <div class="record-left">
+          <div class="record-tipo">🛣️ Saída</div>
+          <div class="record-main">${r.destino}</div>
+          <div class="record-meta">${r.data} · ${r.hora || '—'}</div>
+          ${r.kmRodado ? `<div class="record-km-rode">↩ ${r.kmRodado} km rodados no dia anterior</div>` : ''}
+        </div>
+        <div class="record-right">
+          <div class="record-km">${r.km || '—'}</div>
+          <div class="record-sub">km</div>
+        </div>
+        <button class="btn-del" onclick="deletar(${r.id})">×</button>
+      </div>`;
+    } else {
+      const cls = r.pagador === 'empresa' ? 'abast-empresa' : 'abast-proprio';
+      const icon = r.pagador === 'empresa' ? '🏢' : '👤';
+      const label = r.pagador === 'empresa' ? 'Empresa paga' : 'Eu pago';
+      return `<div class="record ${cls}">
+        <div class="record-left">
+          <div class="record-tipo">⛽ Abastecimento · ${icon} ${label}</div>
+          <div class="record-main">Placa ${r.placa}</div>
+          <div class="record-meta">${r.data}${r.litros ? ' · ' + r.litros + 'L' : ''}${r.valor ? ' · R$ ' + parseFloat(r.valor).toFixed(2) : ''}</div>
+        </div>
+        <div class="record-right">
+          <div class="record-km">${r.km || '—'}</div>
+          <div class="record-sub">km</div>
+        </div>
+        <button class="btn-del" onclick="deletar(${r.id})">×</button>
+      </div>`;
+    }
+  }).join('');
+}
+
+function exportarCSV() {
+  const records = getRecords();
+  if (!records.length) { alert('Nenhum registro para exportar.'); return; }
+  let csv = 'Tipo,Data,Horário,KM,KM Rodados,Destino,Placa,Pagador,Litros,Valor R$\n';
+  records.forEach(r => {
+    if (r.tipo === 'viagem') {
+      csv += `Saída,${r.data},${r.hora||''},${r.km||''},${r.kmRodado||''},"${r.destino}",,,,\n`;
+    } else {
+      csv += `Abastecimento,${r.data},,${r.km||''},,,"${r.placa}",${r.pagador},${r.litros||''},${r.valor||''}\n`;
+    }
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'relatorio-veiculo.csv';
+  a.click();
+}
+
+// init
+setMode('viagem');
+renderRecords();
+</script>
+</body>
+</html>
